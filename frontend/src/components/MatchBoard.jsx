@@ -118,20 +118,20 @@ export default function MatchBoard({ match, onMatchFinished }) {
   function awardWazaari(side) {
     if (winner) return;
     if (side === "white") {
-      const nextWazaari = whiteScore.wazaari + 1;
-      setWhiteScore((s) => ({ ...s, wazaari: nextWazaari }));
+      const nextWhiteScore = { ...whiteScore, wazaari: whiteScore.wazaari + 1 };
+      setWhiteScore(nextWhiteScore);
       if (isGoldenScore) {
-        finishMatch("white", "golden_score_wazaari");
-      } else if (nextWazaari >= 2) {
-        finishMatch("white", "wazaari_awasete_ippon");
+        finishMatch("white", "golden_score_wazaari", { white: nextWhiteScore, blue: blueScore });
+      } else if (nextWhiteScore.wazaari >= 2) {
+        finishMatch("white", "wazaari_awasete_ippon", { white: nextWhiteScore, blue: blueScore });
       }
     } else {
-      const nextWazaari = blueScore.wazaari + 1;
-      setBlueScore((s) => ({ ...s, wazaari: nextWazaari }));
+      const nextBlueScore = { ...blueScore, wazaari: blueScore.wazaari + 1 };
+      setBlueScore(nextBlueScore);
       if (isGoldenScore) {
-        finishMatch("blue", "golden_score_wazaari");
-      } else if (nextWazaari >= 2) {
-        finishMatch("blue", "wazaari_awasete_ippon");
+        finishMatch("blue", "golden_score_wazaari", { white: whiteScore, blue: nextBlueScore });
+      } else if (nextBlueScore.wazaari >= 2) {
+        finishMatch("blue", "wazaari_awasete_ippon", { white: whiteScore, blue: nextBlueScore });
       }
     }
   }
@@ -139,17 +139,21 @@ export default function MatchBoard({ match, onMatchFinished }) {
   function giveShido(side) {
     if (winner) return;
     if (side === "white") {
-      const nextShido = whiteScore.shido + 1;
-      setWhiteScore((s) => ({ ...s, shido: nextShido }));
-      if (nextShido >= 3) finishMatch("blue", "hansoku_make");
+      const nextWhiteScore = { ...whiteScore, shido: whiteScore.shido + 1 };
+      setWhiteScore(nextWhiteScore);
+      if (nextWhiteScore.shido >= 3) {
+        finishMatch("blue", "hansoku_make", { white: nextWhiteScore, blue: blueScore });
+      }
     } else {
-      const nextShido = blueScore.shido + 1;
-      setBlueScore((s) => ({ ...s, shido: nextShido }));
-      if (nextShido >= 3) finishMatch("white", "hansoku_make");
+      const nextBlueScore = { ...blueScore, shido: blueScore.shido + 1 };
+      setBlueScore(nextBlueScore);
+      if (nextBlueScore.shido >= 3) {
+        finishMatch("white", "hansoku_make", { white: whiteScore, blue: nextBlueScore });
+      }
     }
   }
 
-  async function finishMatch(side, method) {
+  async function finishMatch(side, method, finalScores = { white: whiteScore, blue: blueScore }) {
     setIsRunning(false);
     setOsaekomiSide(null);
     setWinner({ side, method });
@@ -158,12 +162,12 @@ export default function MatchBoard({ match, onMatchFinished }) {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        white_wazaari: whiteScore.wazaari,
-        white_shido: whiteScore.shido,
-        white_ippon: side === "white" && method === "ippon" ? true : whiteScore.ippon,
-        blue_wazaari: blueScore.wazaari,
-        blue_shido: blueScore.shido,
-        blue_ippon: side === "blue" && method === "ippon" ? true : blueScore.ippon,
+        white_wazaari: finalScores.white.wazaari,
+        white_shido: finalScores.white.shido,
+        white_ippon: side === "white" && method === "ippon" ? true : finalScores.white.ippon,
+        blue_wazaari: finalScores.blue.wazaari,
+        blue_shido: finalScores.blue.shido,
+        blue_ippon: side === "blue" && method === "ippon" ? true : finalScores.blue.ippon,
         is_golden_score: isGoldenScore,
         status: "finished",
         winner_side: side,
