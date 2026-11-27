@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .sticker-badge {
+    transform: rotate(-2deg);
+    box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.45);
+  }
+}
